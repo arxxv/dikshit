@@ -14,7 +14,7 @@ const CARD_DIR = path.join(ROOT, "public", "cards");
 const MANIFEST = path.join(ROOT, "data", "cards.manifest.json");
 const UA = "dicks-it-deck/1.0 (local party game; non-commercial)";
 
-const TARGET = Number(process.env.TARGET ?? 420);
+const TARGET = Number(process.env.TARGET ?? 321);
 const CONCURRENCY = 6;
 const W = 600, H = 900;
 
@@ -229,7 +229,6 @@ async function main() {
   console.log(`Resuming with ${existing.length} cards already on disk.`);
 
   if (existing.length >= TARGET) {
-    await writeFile(MANIFEST, JSON.stringify({ generated: new Date().toISOString(), count: existing.length, cards: existing }, null, 2));
     console.log(`Already at target (${existing.length}). Nothing to do.`);
     return;
   }

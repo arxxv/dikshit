@@ -10,6 +10,7 @@ export default function Home({ prefill, error }: { prefill?: string; error?: str
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(error ?? null);
   const [info, setInfo] = useState<{ cards: number; urls: string[] } | null>(null);
+  const hosted = location.protocol === "https:";
 
   useEffect(() => { fetch("/api/info").then((r) => r.json()).then(setInfo).catch(() => {}); }, []);
   useEffect(() => { setErr(error ?? null); }, [error]);
@@ -31,7 +32,7 @@ export default function Home({ prefill, error }: { prefill?: string; error?: str
   return (
     <div className="home">
       <h1>dicks-it?</h1>
-      <p className="tag">A clue, a picture, and everyone guessing. 3 to 10 players, one wifi.</p>
+      <p className="tag">A clue, a picture, and everyone guessing. 3 to 10 players{hosted ? "." : ", one wifi."}</p>
 
       {err && <div className="banner warn">{err}</div>}
 
@@ -59,7 +60,9 @@ export default function Home({ prefill, error }: { prefill?: string; error?: str
 
       {info && (
         <p className="foot">
-          {info.cards} cards in the deck · open <code>{info.urls[0] ?? `http://localhost:3000`}</code> on any phone on this wifi
+          {info.cards} cards in the deck · {hosted
+            ? "Share your room link to invite friends."
+            : <>open <code>{info.urls[0] ?? `http://localhost:3000`}</code> on any phone on this wifi</>}
         </p>
       )}
     </div>
