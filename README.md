@@ -3,18 +3,21 @@
 A Dixit-style party game for 3 to 10 players over your wifi. One person creates a room,
 everyone else joins with a 5-character code, and you play in the browser on phones.
 
-Card art is public-domain only: Met Museum open access (CC0) and Wikimedia Commons
-public-domain files. Every card keeps its title, artist, licence and source URL in
-`data/cards.manifest.json`, served at `/api/credits`.
+The game includes 321 original, AI-generated story illustrations in `public/cards/`.
+The card list and credits live in `data/cards.manifest.json` and are served at
+`/api/credits`. No image downloads or API keys are needed to play.
 
 ## Run it
 
 ```bash
 bun install
-bun run cards          # one-off: downloads ~320 public-domain card images (resumable)
 bun run build          # builds the client into dist/
 bun run start          # serves game + client on :3000
 ```
+
+To mix in public-domain museum art, run `TARGET=420 bun run cards` before starting
+the server. This extends the deck to 420 cards. To restore the illustrated deck,
+use the checked-in manifest and WebP files.
 
 The server prints a QR code and every wifi address it is reachable on. Everyone on the
 same wifi opens `http://<your-ip>:3000`, or scans the QR.
@@ -100,6 +103,6 @@ already reads. Two instances would need rooms moved into Redis first.
 server/     index.ts (http + sockets)  room.ts (the game)  scoring.ts  deck.ts
 client/src/ App.tsx  screens/{Home,Lobby,Game}.tsx  ui.tsx  styles.css
 shared/     types.ts  (shared by both sides)
-scripts/    fetch-cards.ts   (deck builder)
+scripts/    fetch-cards.ts   (optional museum cards)
 tests/      scoring, room, lifelines, redaction, bots, e2e
 ```
