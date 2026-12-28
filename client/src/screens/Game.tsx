@@ -22,13 +22,14 @@ const phaseLabel = (s: ClientState) => {
 
 export default function Game({ s }: { s: ClientState }) {
   const [picked, setPicked] = useState<string | undefined>();
+  const [sendingVote, setSendingVote] = useState(false);
   const [clue, setClue] = useState("");
   const [zoom, setZoom] = useState<string | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [showLog, setShowLog] = useState(false);
 
-  useEffect(() => { setPicked(undefined); setClue(""); }, [s.round, s.phase]);
+  useEffect(() => { setPicked(undefined); setSendingVote(false); setClue(""); }, [s.round, s.phase]);
 
   const flash = (m?: string) => { setErr(m ?? null); if (m) setTimeout(() => setErr(null), 3000); };
 
@@ -42,9 +43,17 @@ export default function Game({ s }: { s: ClientState }) {
     const r = await send("card:submit", { cardId: picked });
     if (!r.ok) flash(r.error);
   };
-  const castVote = async (cardId: string) => {
-    const r = await send("vote:cast", { cardId });
-    if (!r.ok) flash(r.error);
+  const canVote = s.phase === "VOTING" && !s.you.isStoryteller && !s.you.isSpectator
+    && !!s.you.submittedCardId && !s.you.votedCardId;
+  const voteChoice = picked === s.you.halfLightExcluded || picked === s.you.submittedCardId ? undefined : picked;
+  const castVote = async () => {
+    if (!canVote || !voteChoice || sendingVote) return;
+    setSendingVote(true);
+    const r = await send("vote:cast", { cardId: voteChoice });
+    if (!r.ok) {
+      setSendingVote(false);
+      flash(r.error);
+    }
   };
 
   const myHand = s.you.hand;
@@ -124,16 +133,22 @@ export default function Game({ s }: { s: ClientState }) {
             const voted = s.you.votedCardId === c.cardId;
             return (
               <Card key={c.cardId} img={c.img}
-                selected={voted}
+                selected={voted || (canVote && voteChoice === c.cardId)}
                 dim={ruledOut}
-                disabled={mine || !!s.you.votedCardId || ruledOut || !!s.you.isSpectator}
+                disabled={!canVote || sendingVote || mine || ruledOut}
                 corner={mine ? <span className="mine">yours</span> : ruledOut ? <span className="out">ruled out</span> : null}
                 badge={voted ? <span className="st-badge">your vote</span> : null}
-                onClick={() => castVote(c.cardId)}
+                onClick={() => setPicked(c.cardId)}
                 onZoom={() => setZoom(c.img)} />
             );
           })}
         </div>
+      )}
+
+      {canVote && (
+        <button className="primary big confirm-vote" disabled={!voteChoice || sendingVote} onClick={castVote}>
+          {sendingVote ? "Sending vote…" : "Confirm vote"}
+        </button>
       )}
 
       {s.phase === "VOTING" && s.you.isStoryteller && (

@@ -41,8 +41,9 @@ URL=http://localhost:3100 bun run tests/e2e.ts
 
 1. The storyteller picks a card from their hand and gives a clue.
 2. Everyone else plays the card from their hand that best fits the clue.
-3. The cards are shuffled and revealed. Everyone but the storyteller votes for the one
-   they think is the storyteller's. You cannot vote for your own.
+3. The cards are shuffled and revealed. Each voter taps the card they think is the
+   storyteller's, then taps **Confirm vote** below the cards. You can change your pick
+   until you confirm. The storyteller cannot vote, and you cannot pick your own card.
 4. Scoring:
    - Nobody found it, or everybody found it: storyteller 0, everyone else +2.
    - Otherwise: storyteller +3, each correct voter +3.
